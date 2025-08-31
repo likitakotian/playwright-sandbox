@@ -1,25 +1,24 @@
+import { ZodSchema } from 'zod';
 import { apiClient } from '../utils/apiClient';
 import logger from '../../utils/logger';
+import { AxiosResponse } from 'axios';
 
 type HttpMethod = 'get' | 'post' | 'put' | 'delete';
 
-export class Network {
+export default class Network {
     private static async request<T>(
         method: HttpMethod,
         url: string,
         body?: object,
-        schema?: any
+        schema?: ZodSchema<T>
     ): Promise<T> {
         try {
-            // Log the request
             logger.info(
                 `${method.toUpperCase()} ${url}${body ? ` with body: ${JSON.stringify(body)}` : ''}`
             );
 
-            // Make the request dynamically based on the method
-            const response = await (apiClient as any)[method](url, body);
+            const response: AxiosResponse = await (apiClient as any)[method](url, body);
 
-            // Validate response if schema is provided
             if (schema) {
                 const result = schema.safeParse(response.data);
                 if (!result.success) {
@@ -37,19 +36,19 @@ export class Network {
         }
     }
 
-    static get<T>(url: string, schema?: any) {
+    static get<T>(url: string, schema?: ZodSchema<T>) {
         return this.request<T>('get', url, undefined, schema);
     }
 
-    static post<T>(url: string, body: object, schema?: any) {
+    static post<T>(url: string, body: object, schema?: ZodSchema<T>) {
         return this.request<T>('post', url, body, schema);
     }
 
-    static put<T>(url: string, body: object, schema?: any) {
+    static put<T>(url: string, body: object, schema?: ZodSchema<T>) {
         return this.request<T>('put', url, body, schema);
     }
 
-    static delete<T>(url: string, schema?: any) {
+    static delete<T>(url: string, schema?: ZodSchema<T>) {
         return this.request<T>('delete', url, undefined, schema);
     }
 }

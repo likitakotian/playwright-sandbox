@@ -1,4 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
+import dotenv from 'dotenv';
+import { decryptText } from './utils/crypto';
+dotenv.config();
+
+const decryptedPassword = decryptText(process.env.ENC_ADMIN_PASS || '');
+
 
 /**
  * Read environment variables from file.
@@ -22,9 +28,19 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  reporter: [
+    ['list'], // CLI output
+    ['html'], // default Playwright report
+    ['allure-playwright'], // Allure integration
+  ],
+
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
+    baseURL: process.env.BASE_URL,
+    extraHTTPHeaders: {
+      Authorization: `Bearer ${decryptedPassword}`,
+    },
+
     /* Base URL to use in actions like `await page.goto('/')`. */
     // baseURL: 'http://localhost:3000',
 
